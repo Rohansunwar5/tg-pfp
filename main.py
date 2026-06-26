@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from telethon import TelegramClient
 from telethon.errors import UsernameNotOccupiedError
+from telethon.sessions import StringSession
 from fastapi.responses import StreamingResponse
 from io import BytesIO
 import os
@@ -10,12 +11,14 @@ load_dotenv()
 
 API_ID = int(os.getenv("TG_API_ID"))
 API_HASH = os.getenv("TG_API_HASH")
+SESSION_STRING = os.getenv("TG_SESSION_STRING")   # add this in your .env
 STATIC_DIR = "static"
 
 # Create static directory if it doesn't exist
 os.makedirs(STATIC_DIR, exist_ok=True)
 
-client = TelegramClient("session_name", API_ID, API_HASH)
+# Use StringSession instead of file session
+client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)
 
 app = FastAPI()
 
@@ -47,3 +50,4 @@ async def get_profile_picture(username: str = Query(..., min_length=3)):
         raise HTTPException(status_code=404, detail="Username not found")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+

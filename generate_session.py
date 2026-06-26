@@ -1,18 +1,21 @@
+#!/usr/bin/env python3
 from telethon.sync import TelegramClient
-import os
+from telethon.sessions import StringSession
 from dotenv import load_dotenv
+import os
 
-load_dotenv()
+load_dotenv()  # reads /home/ubuntu/tg_pfp/.env if present
 
-API_ID = int(os.getenv("TG_API_ID"))
+API_ID = os.getenv("TG_API_ID")
 API_HASH = os.getenv("TG_API_HASH")
 
-# The name of the session file that will be created (e.g., session_name.session)
-SESSION_NAME = "session_name"
+if not API_ID or not API_HASH:
+    raise SystemExit("Please set TG_API_ID and TG_API_HASH in .env or environment")
 
-def main():
-    with TelegramClient(SESSION_NAME, API_ID, API_HASH) as client:
-        print("✅ Session generated and saved as", SESSION_NAME + ".session")
+API_ID = int(API_ID)
 
-if __name__ == "__main__":
-    main()
+with TelegramClient(StringSession(), API_ID, API_HASH) as client:
+    print("\n=== COPY THE FOLLOWING SESSION STRING (KEEP SECRET) ===\n")
+    print(client.session.save())
+    print("\n=== END ===\n")
+
